@@ -60,15 +60,24 @@ export function architecture(root, add) {
       }
     }
   }
-  // DFS includes type-only edges; each file in a cycle receives its own violation.
-  const done = new Set(), active = new Set(), stack = [], cyclic = new Set()
+  // Tarjan finds every member even when several cycles overlap.
+  const indices = new Map(), low = new Map(), active = new Set(), stack = [], cyclic = new Set()
+  let next = 0
   function visit(file) {
-    if (active.has(file)) { for (const member of stack.slice(stack.indexOf(file))) cyclic.add(member); return }
-    if (done.has(file)) return
+    indices.set(file, next); low.set(file, next++)
     active.add(file); stack.push(file)
-    for (const target of graph.get(file) || []) visit(target)
-    stack.pop(); active.delete(file); done.add(file)
+    for (const target of graph.get(file) || []) {
+      if (!indices.has(target)) { visit(target); low.set(file, Math.min(low.get(file), low.get(target))) }
+      else if (active.has(target)) low.set(file, Math.min(low.get(file), indices.get(target)))
+    }
+    if (low.get(file) !== indices.get(file)) return
+    const component = []
+    let member
+    do { member = stack.pop(); active.delete(member); component.push(member) } while (member !== file)
+    if (component.length > 1 || (graph.get(file) || []).includes(file)) {
+      for (const item of component) cyclic.add(item)
+    }
   }
-  for (const file of graph.keys()) visit(file)
+  for (const file of graph.keys()) if (!indices.has(file)) visit(file)
   for (const file of cyclic) add('G9', file, 'import circular (inclui tipos)')
 }
