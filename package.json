@@ -1,0 +1,20 @@
+{
+  "name": "balcao-harness",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "up": "node scripts/env.mjs up",
+    "down": "node scripts/env.mjs down",
+    "gates": "node scripts/gates.mjs",
+    "gates:quick": "node scripts/gates.mjs --quick"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "knip": "5.88.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  }
+}
