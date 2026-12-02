@@ -1,3 +1,4 @@
+import { User } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 import { UserRepository } from '../repositories/user-repository'
@@ -16,12 +17,14 @@ export const loginSchema = z.object({
   password: z.string(),
 })
 
-export function serializeUser(user: any) {
+export function serializeUser(user: User) {
   return { id: user.id, name: user.name, email: user.email, role: user.role }
 }
 
 export class AuthService {
   constructor(private users: UserRepository) {}
+
+  async findUser(id: string) { return this.users.findById(id) }
 
   async register(input: z.infer<typeof registerSchema>) {
     const existing = await this.users.findByEmail(input.email)

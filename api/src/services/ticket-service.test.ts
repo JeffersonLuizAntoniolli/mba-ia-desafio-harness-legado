@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TicketService, formatTicketRef } from './ticket-service'
-import { HttpError } from '../http/errors'
+import { TicketService } from './ticket-service'
+import { formatTicketRef } from '../domain/ticket-ref'
+import { Reply } from '../domain/details'
+import { ApplicationError as HttpError } from '../domain/errors'
 import { CurrentUser, Ticket } from '../domain/ticket'
 import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
 import { ReplyRepository } from '../repositories/reply-repository'
@@ -54,10 +56,10 @@ class FakeTicketRepository implements TicketRepository {
 }
 
 class FakeReplyRepository implements ReplyRepository {
-  items: any[] = []
+  items: Reply[] = []
 
   async create(data: { ticketId: string; authorId: string; body: string }) {
-    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
+    const reply = { author: { id: data.authorId, name: 'Teste', role: 'customer' }, id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
     this.items.push(reply)
     return reply
   }
@@ -70,8 +72,9 @@ const otherAgent: CurrentUser = { id: 'a2', role: 'agent' }
 const admin: CurrentUser = { id: 'adm', role: 'admin' }
 
 async function expectHttpError(promise: Promise<unknown>, status: number, code: string) {
-  const err: any = await promise.catch((e) => e)
+  const err: unknown = await promise.catch((e: unknown) => e)
   expect(err).toBeInstanceOf(HttpError)
+  if (!(err instanceof HttpError)) throw new Error('Erro inesperado no teste')
   expect(err.status).toBe(status)
   expect(err.code).toBe(code)
 }
