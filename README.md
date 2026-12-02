@@ -61,9 +61,10 @@ Exemplos versionados das duas regras próprias e execução (aplica cada arquivo
 
 ```bash
 node scripts/test-own-rules.mjs
+node --test scripts/architecture.test.mjs
 ```
 
-Os arquivos são `harness-examples/G11.ts.modelo` e `harness-examples/G12.ts.modelo`. Também é possível copiar um deles para `api/src/services/exemplo.ts`, executar `npm run gates` e removê-lo ao terminar. Não versione o exemplo aplicado dentro de src.
+O segundo comando verifica também os casos de ciclos sobrepostos, autoimport e grafo sem ciclo. Os exemplos das regras próprias são `harness-examples/G11.ts.modelo` e `harness-examples/G12.ts.modelo`. Também é possível copiar um deles para `api/src/services/exemplo.ts`, executar `npm run gates` e removê-lo ao terminar. Não versione o exemplo aplicado dentro de src.
 
 Kit oficial, com Git limpo e após `up`:
 

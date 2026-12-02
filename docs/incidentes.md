@@ -13,4 +13,9 @@ Prevenção: o gate G3 fornece --outputFile em uma pasta temporária exclusiva, 
 ## 3. Subida sem verificar conflito de porta e prontidão
 Ao seguir o README original, o agente tentou publicar Postgres em 5432, já usada por outro desafio. Depois de aplicar override temporário em 5549, tentou migrations imediatamente: P1001. Repetir depois da prontidão funcionou. Esses erros estão registrados na baseline.
 
-Prevenção implementada: reserva automática de portas pelo Docker, healthcheck do Postgres e dependência service_healthy antes das migrations. O hash da mudança será registrado após o commit da implementação, antes da entrega.
+Prevenção implementada: reserva automática de portas pelo Docker, healthcheck do Postgres e dependência service_healthy antes das migrations. Commit: ad9d48e.
+
+## 4. Arquivo omitido em ciclos sobrepostos
+Na revisão final, o agente identificou que o DFS inicial encontrava o ciclo, mas podia omitir um membro quando havia os caminhos A → B → A e A → C → B. Ao visitar C, B já estava marcado como concluído. O gate reprovava, mas a lista de arquivos era incompleta.
+
+Prevenção: G9 passou a calcular componentes fortemente conexos pelo algoritmo de Tarjan, reportando todos os membros. Foram acrescentados testes de ciclos sobrepostos com import type, autoimport e grafo sem ciclo: 3/3 passaram. Os gates completos e as 19 violações do kit oficial também foram revalidados. Commit: 771965b.
